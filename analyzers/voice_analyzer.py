@@ -170,24 +170,117 @@ class VoiceAnalyzer:
             return {'depression': 0.2, 'anxiety': 0.2, 'stress': 0.2, 'anger': 0.1, 'fatigue': 0.2, 'emotional_numbness': 0.1}
             
     def detect_voice_emotions(self, features: Dict) -> Dict:
-        """Detect emotions from voice features"""
+        """Detect emotions from voice features - 10 emotions"""
         emotions = {}
         try:
             pitch_mean = features.get('pitch_mean', 150.0)
+            pitch_std = features.get('pitch_std', 20.0)
             energy_mean = features.get('rms_energy_mean', 0.1)
+            energy_std = features.get('rms_energy_std', 0.05)
+            zcr = features.get('zero_crossing_rate_mean', 0.1)
             
-            emotions['happiness'] = 0.3 if (140 <= pitch_mean <= 200 and energy_mean > 0.12) else 0.1
-            emotions['sadness'] = 0.4 if (pitch_mean < 130 and energy_mean < 0.09) else 0.1
-            emotions['anger'] = 0.4 if (pitch_mean > 170 and energy_mean > 0.15) else 0.1
-            emotions['fear'] = 0.3 if features.get('pitch_std', 20) > 25 else 0.1
-            emotions['neutral'] = max(0.1, 1.0 - max(emotions.values()) if emotions else 0.5)
+            # Happy: Higher pitch, higher energy, moderate variation
+            emotions['happy'] = 0.0
+            if 160 <= pitch_mean <= 220 and energy_mean > 0.11:
+                emotions['happy'] = 0.6
+            elif 140 <= pitch_mean <= 200 and energy_mean > 0.09:
+                emotions['happy'] = 0.3
+            else:
+                emotions['happy'] = 0.1
             
+            # Sad: Lower pitch, lower energy, monotone
+            emotions['sad'] = 0.0
+            if pitch_mean < 120 and energy_mean < 0.08 and pitch_std < 15:
+                emotions['sad'] = 0.7
+            elif pitch_mean < 135 and energy_mean < 0.10:
+                emotions['sad'] = 0.4
+            else:
+                emotions['sad'] = 0.1
+            
+            # Angry: High pitch, high energy, high variation
+            emotions['angry'] = 0.0
+            if pitch_mean > 180 and energy_mean > 0.15 and pitch_std > 30:
+                emotions['angry'] = 0.7
+            elif pitch_mean > 165 and energy_mean > 0.12:
+                emotions['angry'] = 0.4
+            else:
+                emotions['angry'] = 0.1
+            
+            # Fearful: High pitch variation, trembling voice
+            emotions['fearful'] = 0.0
+            if pitch_std > 35 and zcr > 0.12:
+                emotions['fearful'] = 0.6
+            elif pitch_std > 25:
+                emotions['fearful'] = 0.3
+            else:
+                emotions['fearful'] = 0.1
+            
+            # Surprised: Sudden high pitch, high energy
+            emotions['surprised'] = 0.0
+            if pitch_mean > 190 and energy_mean > 0.13:
+                emotions['surprised'] = 0.5
+            elif pitch_mean > 170:
+                emotions['surprised'] = 0.2
+            else:
+                emotions['surprised'] = 0.05
+            
+            # Disgusted: Lower pitch, moderate energy
+            emotions['disgusted'] = 0.0
+            if 110 <= pitch_mean <= 140 and energy_mean > 0.08:
+                emotions['disgusted'] = 0.3
+            else:
+                emotions['disgusted'] = 0.05
+            
+            # Trusting: Steady, warm tone
+            emotions['trusting'] = 0.0
+            if 140 <= pitch_mean <= 170 and pitch_std < 20 and energy_mean > 0.08:
+                emotions['trusting'] = 0.5
+            elif 130 <= pitch_mean <= 180:
+                emotions['trusting'] = 0.2
+            else:
+                emotions['trusting'] = 0.1
+            
+            # Anticipation: Rising pitch, increasing energy
+            emotions['anticipation'] = 0.0
+            if pitch_mean > 155 and energy_std > 0.06:
+                emotions['anticipation'] = 0.4
+            else:
+                emotions['anticipation'] = 0.1
+            
+            # Calm: Steady low-moderate pitch, low-moderate energy
+            emotions['calm'] = 0.0
+            if 130 <= pitch_mean <= 160 and pitch_std < 18 and energy_mean < 0.11:
+                emotions['calm'] = 0.6
+            elif 125 <= pitch_mean <= 165 and pitch_std < 22:
+                emotions['calm'] = 0.3
+            else:
+                emotions['calm'] = 0.15
+            
+            # Confused: Irregular patterns, uncertain
+            emotions['confused'] = 0.0
+            if pitch_std > 28 and energy_std > 0.07:
+                emotions['confused'] = 0.4
+            else:
+                emotions['confused'] = 0.05
+            
+            # Normalize
             total = sum(emotions.values())
             if total > 0:
                 emotions = {k: v / total for k, v in emotions.items()}
+            else:
+                emotions = self.get_neutral_voice_emotions()
+            
             return emotions
         except Exception:
-            return {'happiness': 0.15, 'sadness': 0.15, 'anger': 0.1, 'fear': 0.1, 'neutral': 0.5}
+            return self.get_neutral_voice_emotions()
+    
+    def get_neutral_voice_emotions(self) -> Dict:
+        """Return neutral voice emotions"""
+        return {
+            'happy': 0.1, 'sad': 0.1, 'angry': 0.05, 'fearful': 0.05,
+            'surprised': 0.05, 'disgusted': 0.05, 'trusting': 0.1,
+            'anticipation': 0.05, 'calm': 0.35, 'confused': 0.05
+        }
             
     def calculate_analysis_confidence(self, features: Dict, audio_clean: np.ndarray) -> float:
         """Calculate confidence"""
@@ -213,7 +306,7 @@ class VoiceAnalyzer:
     def get_neutral_voice_results(self) -> Dict:
         """Return neutral voice analysis results"""
         return {
-            'emotions': {'happiness': 0.15, 'sadness': 0.15, 'anger': 0.1, 'fear': 0.1, 'neutral': 0.5},
+            'emotions': self.get_neutral_voice_emotions(),
             'mental_indicators': {'depression': 0.2, 'anxiety': 0.2, 'stress': 0.2, 'anger': 0.1, 'fatigue': 0.2, 'emotional_numbness': 0.1},
             'features': {},
             'confidence': 0.0,

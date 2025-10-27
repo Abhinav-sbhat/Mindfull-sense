@@ -60,14 +60,18 @@ class TextAnalyzer:
         }
         
     def initialize_emotion_lexicon(self) -> Dict:
-        """Initialize emotion word lexicon"""
+        """Initialize emotion word lexicon - 10 emotions"""
         return {
-            'joy': ['happy', 'joyful', 'excited', 'elated', 'cheerful', 'glad'],
-            'sadness': ['sad', 'unhappy', 'depressed', 'melancholy', 'sorrowful', 'gloomy'],
-            'anger': ['angry', 'mad', 'furious', 'irritated', 'annoyed', 'rage'],
-            'fear': ['afraid', 'scared', 'fearful', 'terrified', 'anxious', 'nervous'],
-            'surprise': ['surprised', 'amazed', 'astonished', 'shocked', 'startled'],
-            'disgust': ['disgusted', 'repulsed', 'revolted', 'nauseated', 'sick'],
+            'happy': ['happy', 'joyful', 'excited', 'elated', 'cheerful', 'glad', 'pleased', 'delighted', 'content'],
+            'sad': ['sad', 'unhappy', 'depressed', 'melancholy', 'sorrowful', 'gloomy', 'miserable', 'dejected', 'down'],
+            'angry': ['angry', 'mad', 'furious', 'irritated', 'annoyed', 'rage', 'outraged', 'frustrated', 'resentful'],
+            'fearful': ['afraid', 'scared', 'fearful', 'terrified', 'anxious', 'nervous', 'worried', 'frightened', 'panicked'],
+            'surprised': ['surprised', 'amazed', 'astonished', 'shocked', 'startled', 'stunned', 'astounded', 'dumbfounded'],
+            'disgusted': ['disgusted', 'repulsed', 'revolted', 'nauseated', 'sick', 'appalled', 'grossed out'],
+            'trusting': ['trust', 'trusting', 'confident', 'secure', 'safe', 'comfortable', 'reassured', 'faith'],
+            'anticipation': ['anticipating', 'expecting', 'looking forward', 'eager', 'hopeful', 'optimistic', 'excited'],
+            'calm': ['calm', 'relaxed', 'peaceful', 'serene', 'tranquil', 'composed', 'zen', 'balanced', 'centered'],
+            'confused': ['confused', 'puzzled', 'uncertain', 'unsure', 'bewildered', 'perplexed', 'lost', 'disoriented']
         }
         
     def analyze_text(self, text: str) -> Dict:
@@ -144,13 +148,13 @@ class TextAnalyzer:
                     'first_person_ratio': 0, 'negative_word_ratio': 0}
             
     def analyze_emotions(self, original_text: str, processed_text: str) -> Dict:
-        """Analyze emotions in text"""
+        """Analyze emotions in text - 10 emotions"""
         emotions = self.lexicon_based_emotion_analysis(processed_text)
         
-        basic_emotions = ['joy', 'sadness', 'anger', 'fear', 'surprise', 'disgust']
-        for emotion in basic_emotions:
+        all_emotions = ['happy', 'sad', 'angry', 'fearful', 'surprised', 'disgusted', 'trusting', 'anticipation', 'calm', 'confused']
+        for emotion in all_emotions:
             if emotion not in emotions:
-                emotions[emotion] = 0.1
+                emotions[emotion] = 0.05
                 
         total = sum(emotions.values())
         if total > 0:
@@ -260,7 +264,11 @@ class TextAnalyzer:
     def get_neutral_text_results(self) -> Dict:
         """Return neutral text analysis results"""
         return {
-            'emotions': {'joy': 0.15, 'sadness': 0.15, 'anger': 0.1, 'fear': 0.1, 'surprise': 0.1, 'disgust': 0.05, 'neutral': 0.35},
+            'emotions': {
+                'happy': 0.1, 'sad': 0.1, 'angry': 0.05, 'fearful': 0.05,
+                'surprised': 0.05, 'disgusted': 0.05, 'trusting': 0.1,
+                'anticipation': 0.05, 'calm': 0.35, 'confused': 0.05
+            },
             'mental_indicators': {'depression': 0.1, 'anxiety': 0.1, 'suicidal_ideation': 0.0, 'self_harm': 0.0, 'panic_attack': 0.0,
                                  'anger': 0.05, 'hopelessness': 0.05, 'dissociation': 0.0, 'emotional_numbness': 0.05, 'extreme_stress': 0.1},
             'sentiment': {'positive': 0.3, 'negative': 0.3, 'neutral': 0.4},

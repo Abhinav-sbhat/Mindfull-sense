@@ -231,24 +231,62 @@ class FacialAnalyzer:
             return 0.3
             
     def analyze_emotions(self, features: Dict) -> Dict:
-        """Analyze emotional states from facial features"""
+        """Analyze emotional states from facial features - 10 emotions"""
         emotions = {}
         
         try:
-            emotions['happiness'] = features.get('smile_intensity', 0.0)
-            emotions['sadness'] = features.get('frown_intensity', 0.0)
-            emotions['surprise'] = features.get('eyebrow_height', 0.5)
-            emotions['anger'] = features.get('forehead_tension', 0.3) * features.get('frown_intensity', 0.0)
-            emotions['fear'] = features.get('eyebrow_height', 0.5) * (1.0 - features.get('left_eye_aspect_ratio', 0.3))
-            emotions['disgust'] = features.get('frown_intensity', 0.0) * 0.5
-            emotions['neutral'] = 1.0 - max(emotions.values()) if emotions else 0.5
+            # Happy: Strong smile, relaxed eyes
+            smile = features.get('smile_intensity', 0.0)
+            emotions['happy'] = smile * 1.2
+            
+            # Sad: Frown, drooping features
+            frown = features.get('frown_intensity', 0.0)
+            eye_droop = 1.0 - features.get('left_eye_aspect_ratio', 0.3)
+            emotions['sad'] = (frown * 0.7 + eye_droop * 0.3) * 1.1
+            
+            # Angry: Furrowed brow, tension, frown
+            brow_tension = features.get('forehead_tension', 0.3)
+            jaw_tension = features.get('jaw_tension', 0.3)
+            emotions['angry'] = (brow_tension * 0.4 + frown * 0.4 + jaw_tension * 0.2) * 1.3
+            
+            # Fearful: Wide eyes, raised eyebrows
+            eye_width = 1.0 - features.get('left_eye_aspect_ratio', 0.3)
+            brow_height = features.get('eyebrow_height', 0.5)
+            emotions['fearful'] = (eye_width * 0.5 + brow_height * 0.5) * 1.2
+            
+            # Surprised: Very high eyebrows, wide eyes, open mouth
+            mouth_open = features.get('mouth_aspect_ratio', 0.3)
+            emotions['surprised'] = (brow_height * 0.5 + mouth_open * 0.3 + eye_width * 0.2) * 1.1
+            
+            # Disgusted: Nose wrinkle, upper lip raise
+            emotions['disgusted'] = (frown * 0.6 + brow_tension * 0.4) * 0.8
+            
+            # Trusting: Soft smile, relaxed features
+            relaxation = 1.0 - (brow_tension + jaw_tension) / 2
+            emotions['trusting'] = (smile * 0.5 + relaxation * 0.5) * 0.9
+            
+            # Anticipation/Excited: Smile + raised eyebrows
+            emotions['anticipation'] = (smile * 0.5 + brow_height * 0.5) * 1.0
+            
+            # Calm/Relaxed: Low tension, neutral expression
+            emotions['calm'] = relaxation * 1.0
+            
+            # Confused: Asymmetry, mixed signals
+            asymmetry = features.get('facial_asymmetry', 0.1)
+            emotions['confused'] = asymmetry * 3.0
+            
+            # Normalize to ensure values are between 0 and 1
+            for key in emotions:
+                emotions[key] = min(max(emotions[key], 0.0), 1.0)
             
             total = sum(emotions.values())
             if total > 0:
                 emotions = {k: v / total for k, v in emotions.items()}
+            else:
+                emotions = self.get_neutral_emotions()
                 
             return emotions
-        except Exception:
+        except Exception as e:
             return self.get_neutral_emotions()
             
     def detect_mental_health_indicators(self, features: Dict) -> Dict:
@@ -285,8 +323,9 @@ class FacialAnalyzer:
     def get_neutral_emotions(self) -> Dict:
         """Return neutral emotion state"""
         return {
-            'happiness': 0.1, 'sadness': 0.1, 'surprise': 0.1,
-            'anger': 0.1, 'fear': 0.1, 'disgust': 0.1, 'neutral': 0.5
+            'happy': 0.1, 'sad': 0.1, 'angry': 0.1, 'fearful': 0.1,
+            'surprised': 0.1, 'disgusted': 0.05, 'trusting': 0.1,
+            'anticipation': 0.05, 'calm': 0.25, 'confused': 0.05
         }
         
     def get_neutral_indicators(self) -> Dict:

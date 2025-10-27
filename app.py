@@ -8,6 +8,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from collections import deque
 import io
+from st_audiorec import st_audiorec
 
 from analyzers.facial_analyzer import FacialAnalyzer
 from analyzers.voice_analyzer import VoiceAnalyzer
@@ -64,7 +65,7 @@ class NeuroCareApp:
                 Real-Time Multimodal Mental Health Monitoring System
             </p>
             <p style="margin: 0.5rem 0 0 0; text-align: center; opacity: 0.7; font-size: 0.9rem;">
-                Advanced Classification of 15+ Psychological States
+                10 Emotions | 10 Advanced Mental Health States
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -84,7 +85,7 @@ class NeuroCareApp:
             st.session_state.selected_modalities = modalities
             
             if 'voice' in modalities:
-                st.info("🎤 Voice: Upload audio file for analysis")
+                st.info("🎤 Voice: Real-time recording or upload audio")
             
             st.subheader("⚠️ Risk Thresholds")
             st.slider("High risk threshold", 0.5, 1.0, 0.8, 0.05, key="high_risk_threshold")
@@ -110,23 +111,32 @@ class NeuroCareApp:
                 st.rerun()
                 
             st.markdown("---")
-            st.markdown("### 📋 Detected States")
+            st.markdown("### 🎭 10 Emotions")
             st.markdown("""
-            - Suicidal Ideation
-            - Self-Harm
-            - Panic Attack
-            - Extreme Anger
-            - Anxiety
-            - Aggression
-            - Hopelessness
-            - Dissociation
-            - Emotional Numbness
-            - Depressive Episode
-            - Severe Depression
-            - Acute Stress
-            - Psychotic Episode
-            - Manic Episode
-            - Paranoia
+            1. Happy
+            2. Sad
+            3. Angry
+            4. Fearful
+            5. Surprised
+            6. Disgusted
+            7. Trusting
+            8. Anticipation / Excited
+            9. Calm / Relaxed
+            10. Confused
+            """)
+            
+            st.markdown("### 🧠 10 Mental Health States")
+            st.markdown("""
+            1. Manic State
+            2. Depressive State
+            3. Anxiety State
+            4. Panic State
+            5. Psychotic State
+            6. PTSD / Trauma State
+            7. OCD Related State
+            8. Dissociative State
+            9. Addiction / Dependence State
+            10. Personality Disorder Related State
             """)
                 
     def should_process_frame(self) -> bool:
@@ -159,14 +169,29 @@ class NeuroCareApp:
                 st.warning(f"Camera unavailable: {str(e)}")
                 
         if 'voice' in st.session_state.selected_modalities:
-            audio_file = st.file_uploader("🎤 Upload Audio File (WAV)", type=['wav'], key="audio_upload")
-            if audio_file:
-                try:
-                    audio_bytes = audio_file.read()
-                    voice_results = self.voice_analyzer.analyze_audio(audio_bytes)
-                    modal_results['voice'] = voice_results
-                except Exception as e:
-                    st.warning(f"Audio analysis error: {str(e)}")
+            st.markdown("#### 🎤 Voice Input")
+            voice_tab1, voice_tab2 = st.tabs(["🔴 Record Audio", "📁 Upload Audio"])
+            
+            with voice_tab1:
+                audio_data = st_audiorec()
+                if audio_data is not None:
+                    try:
+                        voice_results = self.voice_analyzer.analyze_audio(audio_data)
+                        modal_results['voice'] = voice_results
+                        st.success("✅ Audio analyzed successfully!")
+                    except Exception as e:
+                        st.warning(f"Audio analysis error: {str(e)}")
+            
+            with voice_tab2:
+                audio_file = st.file_uploader("Upload Audio File (WAV)", type=['wav'], key="audio_upload")
+                if audio_file:
+                    try:
+                        audio_bytes = audio_file.read()
+                        voice_results = self.voice_analyzer.analyze_audio(audio_bytes)
+                        modal_results['voice'] = voice_results
+                        st.success("✅ Audio file analyzed successfully!")
+                    except Exception as e:
+                        st.warning(f"Audio upload analysis error: {str(e)}")
                 
         if 'text' in st.session_state.selected_modalities:
             text_input = st.text_area(

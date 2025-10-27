@@ -1405,7 +1405,10 @@ dependencies = [
     { name = "plotly" },
     { name = "scikit-learn" },
     { name = "scipy" },
+    { name = "sounddevice" },
+    { name = "soundfile" },
     { name = "streamlit" },
+    { name = "streamlit-audiorec" },
 ]
 
 [package.metadata]
@@ -1418,7 +1421,10 @@ requires-dist = [
     { name = "plotly", specifier = ">=6.3.1" },
     { name = "scikit-learn", specifier = ">=1.7.2" },
     { name = "scipy", specifier = ">=1.16.2" },
+    { name = "sounddevice", specifier = ">=0.5.3" },
+    { name = "soundfile", specifier = ">=0.13.1" },
     { name = "streamlit", specifier = ">=1.50.0" },
+    { name = "streamlit-audiorec", specifier = ">=0.1.3" },
 ]
 
 [[package]]
@@ -1849,6 +1855,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/d6/f6/f7d3a0146577c1918439d3163707040f7111a7d2e7e2c73fa7adeb169c06/streamlit-1.50.0.tar.gz", hash = "sha256:87221d568aac585274a05ef18a378b03df332b93e08103fffcf3cd84d852af46", size = 9664808, upload-time = "2025-09-23T19:24:00.31Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/2a/38/991bbf9fa3ed3d9c8e69265fc449bdaade8131c7f0f750dbd388c3c477dc/streamlit-1.50.0-py3-none-any.whl", hash = "sha256:9403b8f94c0a89f80cf679c2fcc803d9a6951e0fba542e7611995de3f67b4bb3", size = 10068477, upload-time = "2025-09-23T19:23:57.245Z" },
+]
+
+[[package]]
+name = "streamlit-audiorec"
+version = "0.1.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "streamlit" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7b/ad/6bb8db00e816d52a804c451f86784b3606f25561f9921829d549499b4eb1/streamlit-audiorec-0.1.3.tar.gz", hash = "sha256:0d1bf9490a7cd2c90529262f309a59fa566f0b2e83eecf03f26e5c42d241eb51", size = 3362, upload-time = "2023-09-11T17:42:11.148Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d4/bb/3a0f70283264ed42587b5cc23189ccd3ef0ed94c0cf18fe204f6b7b4d36f/streamlit_audiorec-0.1.3-py3-none-any.whl", hash = "sha256:ade3e880ed072733e129438f06c40516304598c7439ecbf8406dbdcd6bd4ac66", size = 872814, upload-time = "2023-09-11T17:42:08.73Z" },
 ]
 
 [[package]]

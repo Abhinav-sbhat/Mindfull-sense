@@ -6,20 +6,19 @@ import time
 class MentalHealthClassifier:
     def __init__(self):
         """Initialize mental health classification system"""
+        # 10 Advanced Mental Health States as requested
         self.mental_health_states = [
-            'suicidal_ideation', 'self_harm', 'panic_attack', 'extreme_anger',
-            'anxiety', 'aggression', 'hopelessness', 'dissociation',
-            'emotional_numbness', 'depressive_episode', 'severe_depression',
-            'acute_stress', 'psychotic_episode', 'manic_episode', 'paranoia'
+            'manic_state', 'depressive_state', 'anxiety_state', 'panic_state',
+            'psychotic_state', 'ptsd_trauma_state', 'ocd_state', 'dissociative_state',
+            'addiction_state', 'personality_disorder_state'
         ]
         
         self.risk_levels = {
-            'suicidal_ideation': 'critical', 'self_harm': 'critical', 
-            'panic_attack': 'high', 'extreme_anger': 'high', 'anxiety': 'medium',
-            'aggression': 'high', 'hopelessness': 'high', 'dissociation': 'medium',
-            'emotional_numbness': 'medium', 'depressive_episode': 'high',
-            'severe_depression': 'high', 'acute_stress': 'medium',
-            'psychotic_episode': 'critical', 'manic_episode': 'high', 'paranoia': 'medium'
+            'manic_state': 'high', 'depressive_state': 'high', 
+            'anxiety_state': 'medium', 'panic_state': 'high', 
+            'psychotic_state': 'critical', 'ptsd_trauma_state': 'high',
+            'ocd_state': 'medium', 'dissociative_state': 'medium',
+            'addiction_state': 'high', 'personality_disorder_state': 'medium'
         }
         
         self.state_feature_weights = self.initialize_feature_weights()
@@ -28,76 +27,57 @@ class MentalHealthClassifier:
         self.personal_thresholds = {}
         
     def initialize_feature_weights(self) -> Dict:
-        """Initialize feature importance weights"""
+        """Initialize feature importance weights for 10 advanced states"""
         return {
-            'suicidal_ideation': {
-                'mental_depression': 0.25, 'mental_hopelessness': 0.25,
-                'emotion_sadness': 0.15, 'mental_emotional_numbness': 0.15,
-                'sentiment_negative': 0.1, 'risk_high_risk': 0.1
+            'manic_state': {
+                'emotion_happy': 0.25, 'emotion_anticipation': 0.2,
+                'mental_agitation': 0.15, 'emotion_angry': 0.15,
+                'mental_stress': 0.1, 'sentiment_positive': 0.15
             },
-            'self_harm': {
-                'mental_self_harm': 0.3, 'mental_anger': 0.2,
-                'emotion_anger': 0.15, 'mental_depression': 0.15,
-                'mental_agitation': 0.1, 'sentiment_negative': 0.1
-            },
-            'panic_attack': {
-                'mental_panic_attack': 0.3, 'mental_anxiety': 0.25,
-                'emotion_fear': 0.2, 'mental_stress': 0.15, 'emotion_surprise': 0.1
-            },
-            'extreme_anger': {
-                'mental_anger': 0.3, 'emotion_anger': 0.25,
-                'mental_aggression': 0.2, 'mental_frustration': 0.15, 'mental_stress': 0.1
-            },
-            'anxiety': {
-                'mental_anxiety': 0.3, 'emotion_fear': 0.2,
-                'mental_stress': 0.2, 'mental_worry': 0.15,
-                'emotion_surprise': 0.1, 'sentiment_negative': 0.05
-            },
-            'aggression': {
-                'mental_aggression': 0.3, 'mental_anger': 0.25,
-                'emotion_anger': 0.2, 'mental_frustration': 0.15, 'emotion_disgust': 0.1
-            },
-            'hopelessness': {
-                'mental_hopelessness': 0.35, 'mental_depression': 0.25,
-                'emotion_sadness': 0.2, 'sentiment_negative': 0.15,
-                'mental_emotional_numbness': 0.05
-            },
-            'dissociation': {
-                'mental_dissociation': 0.4, 'mental_emotional_numbness': 0.25,
-                'mental_confusion': 0.15, 'emotion_neutral': 0.1, 'mental_fatigue': 0.1
-            },
-            'emotional_numbness': {
-                'mental_emotional_numbness': 0.4, 'mental_depression': 0.25,
-                'emotion_neutral': 0.15, 'mental_dissociation': 0.1, 'sentiment_neutral': 0.1
-            },
-            'depressive_episode': {
-                'mental_depression': 0.3, 'emotion_sadness': 0.25,
+            'depressive_state': {
+                'emotion_sad': 0.3, 'mental_depression': 0.25,
                 'mental_fatigue': 0.15, 'mental_hopelessness': 0.15,
                 'sentiment_negative': 0.1, 'mental_emotional_numbness': 0.05
             },
-            'severe_depression': {
-                'mental_depression': 0.35, 'mental_hopelessness': 0.2,
-                'emotion_sadness': 0.2, 'mental_fatigue': 0.1,
-                'mental_emotional_numbness': 0.1, 'sentiment_negative': 0.05
+            'anxiety_state': {
+                'emotion_fearful': 0.3, 'mental_anxiety': 0.25,
+                'mental_stress': 0.2, 'emotion_confused': 0.1,
+                'sentiment_negative': 0.1, 'emotion_calm': -0.05
             },
-            'acute_stress': {
-                'mental_stress': 0.3, 'mental_anxiety': 0.2,
-                'mental_overwhelm': 0.2, 'emotion_fear': 0.15,
-                'mental_tension': 0.1, 'sentiment_negative': 0.05
+            'panic_state': {
+                'mental_panic_attack': 0.3, 'emotion_fearful': 0.25,
+                'mental_anxiety': 0.2, 'emotion_surprised': 0.15,
+                'mental_stress': 0.1
             },
-            'psychotic_episode': {
-                'mental_confusion': 0.25, 'mental_paranoia': 0.25,
-                'mental_dissociation': 0.2, 'mental_agitation': 0.15,
-                'emotion_fear': 0.1, 'sentiment_negative': 0.05
+            'psychotic_state': {
+                'mental_dissociation': 0.25, 'emotion_confused': 0.25,
+                'mental_paranoia': 0.2, 'mental_agitation': 0.15,
+                'emotion_fearful': 0.1, 'sentiment_negative': 0.05
             },
-            'manic_episode': {
-                'emotion_excitement': 0.25, 'mental_agitation': 0.25,
-                'emotion_happiness': 0.2, 'mental_hyperactivity': 0.15,
-                'mental_impulsivity': 0.1, 'sentiment_positive': 0.05
+            'ptsd_trauma_state': {
+                'emotion_fearful': 0.3, 'mental_dissociation': 0.2,
+                'mental_anxiety': 0.2, 'mental_emotional_numbness': 0.15,
+                'emotion_sad': 0.1, 'sentiment_negative': 0.05
             },
-            'paranoia': {
-                'mental_paranoia': 0.3, 'mental_suspicion': 0.25,
-                'emotion_fear': 0.2, 'mental_anxiety': 0.15, 'mental_hypervigilance': 0.1
+            'ocd_state': {
+                'mental_anxiety': 0.3, 'mental_stress': 0.25,
+                'emotion_fearful': 0.2, 'emotion_confused': 0.15,
+                'mental_agitation': 0.1
+            },
+            'dissociative_state': {
+                'mental_dissociation': 0.35, 'mental_emotional_numbness': 0.25,
+                'emotion_confused': 0.2, 'emotion_calm': 0.1,
+                'mental_fatigue': 0.1
+            },
+            'addiction_state': {
+                'mental_anxiety': 0.25, 'mental_stress': 0.2,
+                'emotion_sad': 0.2, 'mental_agitation': 0.15,
+                'emotion_angry': 0.1, 'sentiment_negative': 0.1
+            },
+            'personality_disorder_state': {
+                'emotion_angry': 0.25, 'mental_emotional_numbness': 0.2,
+                'mental_dissociation': 0.15, 'emotion_confused': 0.15,
+                'mental_anxiety': 0.15, 'sentiment_negative': 0.1
             }
         }
         
@@ -213,15 +193,15 @@ class MentalHealthClassifier:
             
     def calculate_critical_risk(self, mental_states: Dict) -> float:
         """Calculate critical risk level"""
-        critical_states = ['suicidal_ideation', 'self_harm', 'psychotic_episode']
+        critical_states = ['psychotic_state']
         critical_scores = [mental_states.get(state, 0.0) for state in critical_states]
         return max(critical_scores) if critical_scores else 0.0
         
     def calculate_high_risk(self, mental_states: Dict) -> float:
         """Calculate high risk level"""
         high_risk_states = [
-            'panic_attack', 'extreme_anger', 'aggression', 'hopelessness',
-            'depressive_episode', 'severe_depression', 'manic_episode'
+            'manic_state', 'depressive_state', 'panic_state',
+            'ptsd_trauma_state', 'addiction_state'
         ]
         high_risk_scores = [mental_states.get(state, 0.0) for state in high_risk_states]
         return max(high_risk_scores) if high_risk_scores else 0.0
@@ -229,7 +209,7 @@ class MentalHealthClassifier:
     def calculate_medium_risk(self, mental_states: Dict) -> float:
         """Calculate medium risk level"""
         medium_risk_states = [
-            'anxiety', 'dissociation', 'emotional_numbness', 'acute_stress', 'paranoia'
+            'anxiety_state', 'ocd_state', 'dissociative_state', 'personality_disorder_state'
         ]
         medium_risk_scores = [mental_states.get(state, 0.0) for state in medium_risk_states]
         return np.mean(medium_risk_scores) if medium_risk_scores else 0.0
@@ -237,13 +217,16 @@ class MentalHealthClassifier:
     def calculate_specific_risks(self, mental_states: Dict) -> Dict:
         """Calculate specific risk indicators"""
         specific_risks = {}
-        self_harm_indicators = ['self_harm', 'suicidal_ideation', 'extreme_anger', 'hopelessness']
-        self_harm_scores = [mental_states.get(state, 0.0) for state in self_harm_indicators]
-        specific_risks['self_harm_risk'] = max(self_harm_scores) if self_harm_scores else 0.0
         
-        suicide_indicators = ['suicidal_ideation', 'severe_depression', 'hopelessness']
-        suicide_scores = [mental_states.get(state, 0.0) for state in suicide_indicators]
-        specific_risks['suicide_risk'] = max(suicide_scores) if suicide_scores else 0.0
+        # Severe mental health crisis
+        crisis_indicators = ['psychotic_state', 'panic_state']
+        crisis_scores = [mental_states.get(state, 0.0) for state in crisis_indicators]
+        specific_risks['crisis_risk'] = max(crisis_scores) if crisis_scores else 0.0
+        
+        # Severe depression risk
+        depression_indicators = ['depressive_state', 'dissociative_state']
+        depression_scores = [mental_states.get(state, 0.0) for state in depression_indicators]
+        specific_risks['severe_depression_risk'] = max(depression_scores) if depression_scores else 0.0
         
         return specific_risks
         

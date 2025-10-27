@@ -2,7 +2,7 @@ modules = ["python-3.11"]
 
 [nix]
 channel = "stable-25_05"
-packages = ["ffmpeg-full", "glibcLocales", "libGL", "libGLU", "libxcrypt", "pkg-config", "xsimd"]
+packages = ["ffmpeg-full", "glibcLocales", "libGL", "libGLU", "libsndfile", "libxcrypt", "pkg-config", "portaudio", "xsimd"]
 
 [deployment]
 deploymentTarget = "autoscale"
@@ -35,7 +35,3 @@ outputType = "webview"
 [[ports]]
 localPort = 5000
 externalPort = 80
-
-[[ports]]
-localPort = 46069
-externalPort = 3000
