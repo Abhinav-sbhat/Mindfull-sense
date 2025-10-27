@@ -13,49 +13,67 @@ class TextAnalyzer:
         self.emotion_lexicon = self.initialize_emotion_lexicon()
         
     def initialize_patterns(self) -> Dict:
-        """Initialize mental health detection patterns"""
+        """Initialize mental health detection patterns for 10 advanced states"""
         return {
-            'depression': [
+            'manic_state': [
+                r'\b(manic|hyper|hyperactive|too much energy|can\'t stop|racing thoughts)\b',
+                r'\b(feeling great|on top of the world|unstoppable|invincible|euphoric)\b',
+                r'\b(can\'t sleep|don\'t need sleep|sleep is waste|too excited)\b',
+                r'\b(spending spree|impulsive|risky|grandiose|god-like)\b',
+            ],
+            'depressive_state': [
                 r'\b(depressed|sad|hopeless|worthless|empty|numb|lonely|isolated)\b',
-                r'\b(can\'t sleep|insomnia|tired|exhausted|fatigue)\b',
-                r'\b(no energy|no motivation|don\'t care|giving up)\b',
+                r'\b(can\'t sleep|insomnia|tired|exhausted|fatigue|no energy)\b',
+                r'\b(no motivation|don\'t care|giving up|want to die|suicidal)\b',
+                r'\b(cry|crying|tears|weeping|sobbing|despairing)\b',
             ],
-            'anxiety': [
-                r'\b(anxious|worried|nervous|panic|scared|afraid|fearful)\b',
-                r'\b(can\'t breathe|heart racing|sweating|trembling)\b',
-                r'\b(overwhelming|stressed|tense|restless|on edge)\b',
+            'anxiety_state': [
+                r'\b(anxious|worried|nervous|scared|afraid|fearful|terrified)\b',
+                r'\b(can\'t breathe|heart racing|sweating|trembling|shaking)\b',
+                r'\b(overwhelming|stressed|tense|restless|on edge|can\'t relax)\b',
+                r'\b(what if|catastrophe|disaster|doom|dread)\b',
             ],
-            'suicidal_ideation': [
-                r'\b(kill myself|end it all|want to die|suicide|suicidal)\b',
-                r'\b(better off dead|wish I was dead|don\'t want to live)\b',
+            'panic_state': [
+                r'\b(panic attack|panic|can\'t breathe|heart pounding|chest tight)\b',
+                r'\b(dizzy|lightheaded|fear of dying|losing control|going crazy)\b',
+                r'\b(choking|suffocating|hyperventilating|passing out)\b',
+                r'\b(intense fear|terror|overwhelming panic|panic mode)\b',
             ],
-            'self_harm': [
-                r'\b(cut myself|hurt myself|self harm|self-harm|cutting)\b',
-                r'\b(burn myself|scratch myself|hit myself)\b',
+            'psychotic_state': [
+                r'\b(voices|hearing things|seeing things|hallucinations|visions)\b',
+                r'\b(not real|reality breaking|losing my mind|going crazy|insane)\b',
+                r'\b(paranoid|they\'re watching|conspiracy|out to get me|persecuted)\b',
+                r'\b(delusions|false beliefs|special powers|chosen one|messages)\b',
             ],
-            'panic_attack': [
-                r'\b(panic attack|can\'t breathe|heart pounding|chest tight)\b',
-                r'\b(dizzy|lightheaded|fear of dying|losing control)\b',
+            'ptsd_trauma_state': [
+                r'\b(flashback|reliving|trauma|traumatic|haunted|nightmares)\b',
+                r'\b(triggered|hypervigilant|always alert|can\'t feel safe)\b',
+                r'\b(memories|intrusive thoughts|can\'t forget|keeps coming back)\b',
+                r'\b(abuse|assault|violence|attack|war|disaster|accident)\b',
             ],
-            'anger': [
-                r'\b(angry|furious|rage|mad|pissed|irritated|frustrated)\b',
-                r'\b(want to hit|want to scream|losing it|fed up)\b',
+            'ocd_state': [
+                r'\b(obsessive|compulsive|OCD|obsessed|can\'t stop thinking)\b',
+                r'\b(rituals|checking|washing|counting|repeating|must do)\b',
+                r'\b(intrusive thoughts|unwanted thoughts|contamination|germs)\b',
+                r'\b(need to|have to|compelled|driven to|can\'t resist)\b',
             ],
-            'hopelessness': [
-                r'\b(no hope|hopeless|pointless|no future|no way out)\b',
-                r'\b(nothing will change|always be this way|giving up)\b',
+            'dissociative_state': [
+                r'\b(dissociation|not real|disconnected|floating|watching myself)\b',
+                r'\b(outside my body|out of body|foggy|hazy|dreamlike|unreal)\b',
+                r'\b(detached|spaced out|zoned out|autopilot|robot)\b',
+                r'\b(lost time|can\'t remember|blank|missing time|blackout)\b',
             ],
-            'dissociation': [
-                r'\b(not real|disconnected|floating|watching myself|outside my body)\b',
-                r'\b(foggy|hazy|dreamlike|unreal|detached|spaced out)\b',
+            'addiction_state': [
+                r'\b(addiction|addicted|dependent|can\'t stop|need it|crave|craving)\b',
+                r'\b(withdrawal|detox|using|drinking|drugs|alcohol|substance)\b',
+                r'\b(relapse|clean|sober|recovery|abstinence|sobriety)\b',
+                r'\b(compulsion|habit|obsession|fix|high|escape)\b',
             ],
-            'emotional_numbness': [
-                r'\b(feel nothing|emotionally numb|empty inside|void)\b',
-                r'\b(can\'t feel|no emotions|emotionally dead|hollow)\b',
-            ],
-            'extreme_stress': [
-                r'\b(can\'t cope|overwhelmed|breaking point|too much)\b',
-                r'\b(falling apart|can\'t handle|stressed out|burned out)\b',
+            'personality_disorder_state': [
+                r'\b(borderline|BPD|unstable|mood swings|identity|who am I)\b',
+                r'\b(fear of abandonment|empty|chronic emptiness|splitting)\b',
+                r'\b(impulsive|reckless|self-destructive|unstable relationships)\b',
+                r'\b(intense emotions|emotional rollercoaster|black and white)\b',
             ]
         }
         
@@ -269,8 +287,12 @@ class TextAnalyzer:
                 'surprised': 0.05, 'disgusted': 0.05, 'trusting': 0.1,
                 'anticipation': 0.05, 'calm': 0.35, 'confused': 0.05
             },
-            'mental_indicators': {'depression': 0.1, 'anxiety': 0.1, 'suicidal_ideation': 0.0, 'self_harm': 0.0, 'panic_attack': 0.0,
-                                 'anger': 0.05, 'hopelessness': 0.05, 'dissociation': 0.0, 'emotional_numbness': 0.05, 'extreme_stress': 0.1},
+            'mental_indicators': {
+                'manic_state': 0.05, 'depressive_state': 0.1, 'anxiety_state': 0.1, 
+                'panic_state': 0.05, 'psychotic_state': 0.0, 'ptsd_trauma_state': 0.05,
+                'ocd_state': 0.05, 'dissociative_state': 0.05, 'addiction_state': 0.05,
+                'personality_disorder_state': 0.05
+            },
             'sentiment': {'positive': 0.3, 'negative': 0.3, 'neutral': 0.4},
             'risk_scores': {'high_risk': 0.0, 'medium_risk': 0.1, 'emotional_distress': 0.2, 'overall_risk': 0.1,
                            'immediate_intervention': False, 'professional_help_recommended': False},
