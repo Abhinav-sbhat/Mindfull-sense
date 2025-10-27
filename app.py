@@ -212,6 +212,9 @@ class NeuroCareApp:
         if not modal_results:
             return {}
             
+        # Store latest modal results for emotion display
+        st.session_state.last_modal_results = modal_results
+            
         fused_features = self.fusion_module.fuse_modalities(modal_results)
         mental_states = self.mental_health_classifier.classify_states(fused_features)
         risk_scores = self.mental_health_classifier.assess_risk(mental_states)
@@ -289,6 +292,15 @@ class NeuroCareApp:
         mental_states = results['mental_states']
         risk_scores = results['risk_scores']
         
+        # Collect emotions from modal results in session state
+        emotions_data = {}
+        if st.session_state.session_data:
+            latest_entry = list(st.session_state.session_data)[-1]
+            # Try to get emotions from fused features
+            for modality in latest_entry.get('modalities', []):
+                emotions_data = {}  # Will be filled from analyzers directly
+        
+        # Top section: Risk and Quick Stats
         col1, col2, col3 = st.columns([1, 2, 1])
         
         with col1:
@@ -304,20 +316,21 @@ class NeuroCareApp:
                 st.write(f"**Confidence:** {top_state[1]:.1%}")
             
         with col2:
-            st.subheader("🧠 Mental States")
+            st.subheader("🧠 Mental Health States")
             if mental_states:
                 states_df = pd.DataFrame(
                     [(state.replace('_', ' ').title(), score) for state, score in mental_states.items()],
-                    columns=['State', 'Confidence']
+                    columns=['State', 'Score']
                 )
-                states_df = states_df.sort_values('Confidence', ascending=False).head(10)
+                states_df = states_df.sort_values('Score', ascending=False)
                 
                 fig = px.bar(
-                    states_df, x='Confidence', y='State', orientation='h',
-                    color='Confidence',
-                    color_continuous_scale='RdYlGn_r'
+                    states_df, x='Score', y='State', orientation='h',
+                    color='Score',
+                    color_continuous_scale='RdYlGn_r',
+                    title="10 Advanced Mental Health States"
                 )
-                fig.update_layout(height=400, showlegend=False)
+                fig.update_layout(height=450, showlegend=False)
                 st.plotly_chart(fig, use_container_width=True)
             
         with col3:
@@ -332,6 +345,75 @@ class NeuroCareApp:
             st.subheader("📡 Active Inputs")
             for modality in st.session_state.selected_modalities:
                 st.write(f"🟢 {modality.title()}")
+        
+        # Emotions Display Section
+        st.markdown("---")
+        st.subheader("🎭 Detected Emotions (10 Categories)")
+        self.display_emotions()
+    
+    def display_emotions(self):
+        """Display detected emotions from all modalities"""
+        if 'last_modal_results' not in st.session_state:
+            st.info("Waiting for emotion data...")
+            return
+        
+        modal_results = st.session_state.get('last_modal_results', {})
+        
+        # Collect emotions from all modalities
+        all_emotions = {}
+        emotion_sources = []
+        
+        for modality, results in modal_results.items():
+            emotions = results.get('emotions', {})
+            if emotions:
+                emotion_sources.append(modality.title())
+                for emotion, score in emotions.items():
+                    if emotion not in all_emotions:
+                        all_emotions[emotion] = []
+                    all_emotions[emotion].append(score)
+        
+        if not all_emotions:
+            st.info("No emotion data available yet")
+            return
+        
+        # Average emotions across modalities
+        avg_emotions = {emotion: np.mean(scores) for emotion, scores in all_emotions.items()}
+        
+        # Create emotion display
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.write(f"**Sources:** {', '.join(emotion_sources)}")
+            emotions_df = pd.DataFrame(
+                [(emotion.title(), score) for emotion, score in sorted(avg_emotions.items(), key=lambda x: x[1], reverse=True)],
+                columns=['Emotion', 'Intensity']
+            )
+            
+            fig = px.bar(
+                emotions_df, x='Intensity', y='Emotion', orientation='h',
+                color='Intensity',
+                color_continuous_scale='Viridis'
+            )
+            fig.update_layout(height=400, showlegend=False, title="Emotion Intensities")
+            st.plotly_chart(fig, use_container_width=True)
+        
+        with col2:
+            # Radar chart for emotions
+            emotions_list = list(avg_emotions.keys())
+            values = [avg_emotions[e] for e in emotions_list]
+            
+            fig = go.Figure(data=go.Scatterpolar(
+                r=values,
+                theta=[e.title() for e in emotions_list],
+                fill='toself',
+                name='Emotions'
+            ))
+            fig.update_layout(
+                polar=dict(radialaxis=dict(visible=True, range=[0, 1])),
+                title="Emotion Profile Radar",
+                height=400
+            )
+            st.plotly_chart(fig, use_container_width=True)
                 
     def display_session_analytics(self):
         """Display session analytics and trends"""
